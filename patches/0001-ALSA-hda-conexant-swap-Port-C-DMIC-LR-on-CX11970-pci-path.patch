@@ -1,0 +1,58 @@
+From: feng liu <feng.liu@senarytech.com>
+Subject: [PATCH] ALSA: hda/conexant: swap Port C DMIC L/R on CX11970
+
+Oceanside A0 Codec_Test2 bit6 swaps DigMic1 (Port C) left/right.
+Enable it for CX11970 (0x14f120d0) during codec init.
+
+--- a/sound/pci/hda/patch_conexant.c
++++ b/sound/pci/hda/patch_conexant.c
+@@ -43,6 +43,8 @@
+ 	unsigned int gpio_mute_led_mask;
+ 	unsigned int gpio_mic_led_mask;
+ 	bool is_cx11880_sn6140;
++	/* Oceanside CX11970: swap Port C DigMic1 L/R (Codec_Test2 bit6) */
++	bool swap_portc_dmic;
+ };
+ 
+ 
+@@ -176,6 +178,19 @@
+ 		snd_hda_codec_write(codec, 0x19, 0, AC_VERB_SET_PIN_WIDGET_CONTROL, 0x20);
+ }
+ 
++
++/* Oceanside Codec_Test2 bit6: Swap DigMic1 (Port C) left/right channels.
++ * Spec: Get verb 0xa20 / Set verb 0x220 on NID 0x1c.
++ */
++static void cx_swap_portc_dmic(struct hda_codec *codec)
++{
++	unsigned int val;
++
++	val = snd_hda_codec_read(codec, 0x1c, 0, 0xa20, 0);
++	val |= BIT(6);
++	snd_hda_codec_write(codec, 0x1c, 0, 0x220, val);
++}
++
+ static int cx_init(struct hda_codec *codec)
+ {
+ 	struct conexant_spec *spec = codec->spec;
+@@ -189,6 +204,9 @@
+ 	if (spec->is_cx11880_sn6140)
+ 		cx_fixup_headset_recog(codec);
+ 
++	if (spec->swap_portc_dmic)
++		cx_swap_portc_dmic(codec);
++
+ 	return 0;
+ }
+ 
+@@ -1207,6 +1225,10 @@
+ 			goto error;
+ 		}
+ 		break;
++	case 0x14f120d0: /* CX11970 (Oceanside) */
++		/* Port C DigMic1 L/R are reversed on this platform; swap in Codec_Test2 */
++		spec->swap_portc_dmic = true;
++		break;
+ 	}
+ 
+ 	cx_auto_parse_eapd(codec);
