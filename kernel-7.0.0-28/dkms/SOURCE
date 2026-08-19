@@ -1,0 +1,13 @@
+Bundled files come from Linux v7.0 (torvalds/linux), GPL-2.0-or-later:
+
+  sound/hda/codecs/conexant.c
+  sound/hda/codecs/generic.h
+  sound/hda/codecs/helpers/thinkpad.c
+  sound/hda/codecs/helpers/ideapad_hotkey_led.c
+  sound/hda/common/hda_local.h
+  sound/hda/common/hda_auto_parser.h
+  sound/hda/common/hda_beep.h
+  sound/hda/common/hda_jack.h
+
+Edit conexant.c in this directory; leave include/ and helpers/ unless you
+are matching a different kernel HDA ABI.

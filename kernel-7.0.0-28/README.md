@@ -12,7 +12,15 @@ sound/hda/codecs/conexant.c
 CONFIG_SND_HDA_CODEC_CONEXANT=m
 ```
 
-发行版镜像一般已经带了这个 `.ko`。下面是**改驱动后只编这一个模块**、并能加载到 `7.0.0-28-generic` 上的做法。不要用主线 `v7.0` 裸树硬编，vermagic / `Module.symvers` 对不上就装不进去。
+发行版镜像一般已经带了这个 `.ko`。**在目标机上改驱动并安装，优先用 DKMS**（不必解整棵内核源码）：
+
+```bash
+sudo apt install dkms linux-headers-$(uname -r) build-essential
+cd kernel-7.0.0-28/dkms
+sudo ./install.sh
+```
+
+说明见 [`dkms/README.md`](dkms/README.md)。下面是不用 DKMS、在完整内核树里只编这一个模块的做法。不要用主线 `v7.0` 裸树硬编去加载发行版内核，vermagic / `Module.symvers` 对不上就装不进去。
 
 ## 1. 准备编译环境和匹配头文件
 
